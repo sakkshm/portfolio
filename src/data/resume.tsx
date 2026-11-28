@@ -1,5 +1,5 @@
 import { Icons } from "@/components/icons";
-import { HomeIcon, Newspaper, Contact } from "lucide-react";
+import { HomeIcon, Newspaper, Contact, Briefcase } from "lucide-react";
 
 export const DATA = {
   name: "Saksham Saxena",
@@ -47,6 +47,7 @@ export const DATA = {
   navbar: [
     { href: "/", icon: HomeIcon, label: "Home" },
     { href: "/blog", icon: Newspaper, label: "Blog" },
+    { href: "/projects", icon: Briefcase, label: "Projects" },
     { href: "https://dub.sh/sakkshm-resume", icon: Contact, label: "Resume" },
   ],
   contact: {
@@ -118,144 +119,205 @@ export const DATA = {
     },
   ],
 
- projects: [
+  projects: [
     {
-        title: "Atlas",
-        href: "https://github.com/sakkshm/atlas-ai",
-        dates: "Jul 2026",
-        active: true,
-        description:
-            "A voice-first AI assistant for Google Workspace that chains actions across Calendar, Tasks, Gmail, Contacts, and Maps via a LangGraph agent, streaming each step in real time over WebSocket.",
-        technologies: [
-            "Python", "FastAPI", "LangGraph", "Celery", "Redis", "PostgreSQL", "WebSockets", "Google OAuth2", "Gemini", "React", "TypeScript", "Docker"
-        ],
-        links: [
-            {
-                type: "GitHub",
-                href: "https://github.com/sakkshm/atlas-ai",
-                icon: <Icons.github className="size-3" />,
-            },
-            {
-                type: "Live",
-                href: "https://atlas.sakkshm.me",
-                icon: <Icons.globe className="size-3" />,
-            },
-        ],
-        image: "",
-    },
-    {
-        title: "Bastion",
-        href: "https://github.com/sakkshm/bastion",
-        dates: "Apr 2026",
-        active: true,
-        description:
-            "A sandboxed execution environment for AI agents to run untrusted code and manage files with a REST + WebSocket interface.",
-        technologies: [
-            "Go", "Docker", "REST APIs", "WebSockets", "SQLite", "Linux Containers", "System Design", "Concurrency"
-        ],
-        links: [
-            {
-                type: "GitHub",
-                href: "https://github.com/sakkshm/bastion",
-                icon: <Icons.github className="size-3" />,
-            },
-        ],
-        image: "",
-    },
-    {
-        title: "SunoHQ",
-        href: "https://github.com/sakkshm/sunoHQ",
-        dates: "Feb 2026",
-        active: true,
-        description:
-            "A multilingual voice AI platform for deploying business-aware conversational agents with a full STT → RAG → LLM → TTS pipeline.",
-        technologies: [
-            "Python",
-            "Voice AI",
-            "RAG",
-            "Vector Databases",
-            "Telegram Bots"
-        ],
-        links: [
-            {
-                type: "GitHub",
-                href: "https://github.com/sakkshm/sunoHQ",
-                icon: <Icons.github className="size-3" />,
-            },
-            {
-                type: "Live",
-                href: "https://sunohq.vercel.app/",
-                icon: <Icons.globe className="size-3" />,
-            },
-        ],
-        image: "",
-    },
-    {
-        title: "Spectra",
-        href: "https://github.com/sakkshm/spectra",
-        dates: "Jan 2026",
-        active: false,
-        description:
-            "A Shazam-style audio fingerprinting and recognition engine built from scratch in Python.",
-        technologies: [
-            "Python", "Signal Processing", "STFT", "Audio Fingerprinting", "PostgreSQL", "Hashing"
-        ],
-        links: [
-            {
-                type: "GitHub",
-                href: "https://github.com/sakkshm/spectra",
-                icon: <Icons.github className="size-3" />,
-            },
-        ],
-        image: "",
-    },
-    {
-      title: "Fraktal",
-      href: "https://github.com/fraktal-app/fraktal",
-      dates: "Jun 2025 – Jul 2025",
+      title: "Keg",
+      href: "https://github.com/sakkshm/keg",
+      dates: "Nov 2026",
       active: false,
+      featured: true,
       description:
-        "Web3 automation platform enabling event-driven workflows between smart contracts and APIs. Built Node.js backend for triggers, PostgreSQL metadata layer, and Web3 integrations.",
-      technologies: ["Node.js", "Express", "PostgreSQL", "Web3", "TypeScript"],
+        "A lightweight, embedded log-structured key-value storage engine, inspired by Bitcask.",
+      technologies: ["Go", "Log-Structured Storage", "Embedded Database", "Bitcask"],
       links: [
         {
           type: "GitHub",
-          href: "https://github.com/fraktal-app",
-          icon: <Icons.github className='size-3' />,
+          href: "https://github.com/sakkshm/keg",
+          icon: <Icons.github className="size-3" />,
         },
       ],
       image: "",
     },
     {
-        title: "Kache",
-        href: "https://github.com/sakkshm/kache",
-        dates: "Dec 2025 – Jan 2026",
-        active: false,
-        description:
-            "Redis-like in-memory key-value store built from scratch in C++. Features a single-threaded event loop, intrusive hash tables, sorted sets, TTL expiration, and background thread pool. Designed for learning systems programming and low-latency data structures.",
-        technologies: ["C++", "TCP", "Event Loop", "AVL Trees", "Thread Pool"],
-        links: [
-            {
-            type: "GitHub",
-            href: "https://github.com/sakkshm/kache",
-            icon: <Icons.github className='size-3' />,
-            },
-        ],
-        image: "",
+      title: "Switchboard",
+      href: "https://github.com/sakkshm/switchboard",
+      dates: "Nov 2026",
+      active: false,
+      featured: false,
+      description:
+        "Graph based MCP gateway that compiles tasks into ordered tool chains without context bloat.",
+      technologies: ["Python", "TypeScript", "MCP", "Graph-based", "Tool Chaining"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/switchboard",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Live",
+          href: "https://switchboard-bice.vercel.app",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "Slate",
+      href: "https://github.com/sakkshm/slate",
+      dates: "Jul 2026",
+      active: false,
+      featured: true,
+      description:
+        "A platform to automatically build and safely deploy websites with every Git push.",
+      technologies: ["Go", "TypeScript", "Automation", "Deployment"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/slate",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Live",
+          href: "https://slate.sakkshm.me",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "Atlas",
+      href: "https://github.com/sakkshm/atlas-ai",
+      dates: "Jul 2026",
+      active: true,
+      featured: true,
+      description:
+        "A multimodal AI assistant that turns natural voice and text into reliable execution across your Workspace.",
+      technologies: ["Python", "TypeScript", "Multimodal AI", "Voice", "Workspace Execution"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/atlas-ai",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Live",
+          href: "https://atlas.sakkshm.me",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "KubeEdge LLM",
+      href: "https://github.com/sakkshm/kubeedge-llm",
+      dates: "May 2026",
+      active: false,
+      featured: false,
+      description:
+        "Edge-native AI infrastructure for deploying, managing, and benchmarking small-parameter LLMs on KubeEdge nodes.",
+      technologies: ["Python", "KubeEdge", "Edge AI", "LLM Infrastructure", "Benchmarking"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/kubeedge-llm",
+          icon: <Icons.github className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "Bastion",
+      href: "https://github.com/sakkshm/bastion",
+      dates: "Apr 2026",
+      active: true,
+      featured: true,
+      description:
+        "A sandboxed execution environment for AI agents to run untrusted code and manage files.",
+      technologies: ["Go", "Python", "Sandboxing", "AI Agents", "File Management"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/bastion",
+          icon: <Icons.github className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "SunoHQ",
+      href: "https://github.com/sakkshm/sunoHQ",
+      dates: "Feb 2026",
+      active: true,
+      featured: false,
+      description: "No-code voice agent platform for Indian businesses",
+      technologies: ["TypeScript", "Python", "Voice Agents", "No-Code"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/sunoHQ",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Live",
+          href: "https://sunohq.vercel.app/",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "Spectra",
+      href: "https://github.com/sakkshm/spectra",
+      dates: "Jan 2026",
+      active: false,
+      featured: true,
+      description: "A fast music recognition engine powered by audio fingerprinting.",
+      technologies: ["Python", "TypeScript", "Audio Fingerprinting", "Music Recognition"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/spectra",
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Live",
+          href: "https://spectra.sakkshm.me",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "Kache",
+      href: "https://github.com/sakkshm/kache",
+      dates: "Dec 2025 - Jan 2026",
+      active: false,
+      featured: true,
+      description: "A minimal Redis like in memory key-value store.",
+      technologies: ["C++", "Redis-like", "In-Memory", "Key-Value Store"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/sakkshm/kache",
+          icon: <Icons.github className="size-3" />,
+        },
+      ],
+      image: "",
     },
     {
       title: "Aether",
       href: "https://github.com/sakkshm/aether",
       dates: "Nov 2025",
       active: false,
+      featured: false,
       description:
-        "A unified, privacy first memory layer for LLMs to maintain and share context across chats. ",
-      technologies: ["Typescript",  "Chrome Extension", "Chrome Built-In AI", "Vector DB", "RAG"],
+        "A unified, privacy first memory layer for LLMs to maintain and share context across chats.",
+      technologies: ["TypeScript", "LLM Memory", "Privacy", "Context Sharing"],
       links: [
         {
           type: "GitHub",
           href: "https://github.com/sakkshm/aether",
-          icon: <Icons.github className='size-3' />,
+          icon: <Icons.github className="size-3" />,
         },
       ],
       image: "",
@@ -265,14 +327,14 @@ export const DATA = {
       href: "https://github.com/sakkshm/json-parse",
       dates: "Oct 2025",
       active: false,
-      description:
-        "Lightweight C++ library for fast JSON parsing and serialization with zero dependencies.",
-      technologies: ["C++", "Parsing", "Serialization"],
+      featured: false,
+      description: "Small and lightweight library for JSON parsing & serialization in C++",
+      technologies: ["C++", "C", "JSON", "Parsing", "Serialization"],
       links: [
         {
           type: "GitHub",
           href: "https://github.com/sakkshm/json-parse",
-          icon: <Icons.github className='size-3' />,
+          icon: <Icons.github className="size-3" />,
         },
       ],
       image: "",
@@ -282,14 +344,19 @@ export const DATA = {
       href: "https://github.com/sakkshm/tweetmap",
       dates: "Oct 2025",
       active: false,
-      description:
-        "Generate GitHub-like contribution heatmaps for Twitter/X activity, visualizing your consistency and posting patterns.",
-      technologies: ["Python", "Matplotlib", "Twitter API"],
+      featured: false,
+      description: "Generate Github like heatmaps for Twitter/X activity",
+      technologies: ["Python", "TypeScript", "Twitter/X", "Heatmaps", "Data Visualization"],
       links: [
         {
           type: "GitHub",
           href: "https://github.com/sakkshm/tweetmap",
-          icon: <Icons.github className='size-3' />,
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Live",
+          href: "https://tweetmap.sakkshm.me",
+          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "",
@@ -297,16 +364,35 @@ export const DATA = {
     {
       title: "TypeClash",
       href: "https://github.com/sakkshm/typeclash",
-      dates: "Sep 2025 – Present",
+      dates: "Sep 2025",
       active: true,
+      featured: false,
       description:
-        "Real-time multiplayer typing game with live WebSocket sync, Google OAuth, and persistent match history. Built with Next.js, Express, Prisma, and PostgreSQL.",
-      technologies: ["Next.js", "Express", "WebSockets", "Prisma", "PostgreSQL"],
+        "A real-time multiplayer typing game built with Next.js, WebSockets and Express",
+      technologies: ["TypeScript", "Next.js", "WebSockets", "Express"],
       links: [
         {
           type: "GitHub",
           href: "https://github.com/sakkshm/typeclash",
-          icon: <Icons.github className='size-3' />,
+          icon: <Icons.github className="size-3" />,
+        },
+      ],
+      image: "",
+    },
+    {
+      title: "Fraktal",
+      href: "https://github.com/fraktal-app/fraktal",
+      dates: "Jun 2025 - Jul 2025",
+      active: false,
+      featured: false,
+      description:
+        "No-code automation on-chain. Build powerful workflows on the Internet Computer.",
+      technologies: ["TypeScript", "JavaScript", "No-Code", "On-Chain", "Internet Computer"],
+      links: [
+        {
+          type: "GitHub",
+          href: "https://github.com/fraktal-app/fraktal",
+          icon: <Icons.github className="size-3" />,
         },
       ],
       image: "",
@@ -316,14 +402,20 @@ export const DATA = {
       href: "https://github.com/sakkshm/kreon-labs",
       dates: "Jun 2025",
       active: false,
+      featured: false,
       description:
-        "Decentralized IP provenance & infringement detection using C2PA, watermarking, and Story Protocol to verify on-chain authenticity.",
-      technologies: ["TypeScript", "C2PA", "Story Protocol", "Web3"],
+        "Decentralised IP Provenenace & Infringement Detection using C2PA, Watermarking, and Story Protocol.",
+      technologies: ["TypeScript", "Python", "C2PA", "Watermarking", "Story Protocol", "IP Provenance"],
       links: [
         {
           type: "GitHub",
           href: "https://github.com/sakkshm/kreon-labs",
-          icon: <Icons.github className='size-3' />,
+          icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Live",
+          href: "https://kreon.onrender.com/",
+          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "",
@@ -333,18 +425,18 @@ export const DATA = {
       href: "https://github.com/sakkshm/tinyraytracer",
       dates: "Jun 2025",
       active: false,
-      description:
-        "Minimal ray tracer written from scratch in C++ featuring materials, lighting, and anti-aliasing, built for learning graphics fundamentals.",
-      technologies: ["C++", "Computer Graphics", "Ray Tracing"],
+      featured: false,
+      description: "A minimal ray tracer in C++ built from scratch",
+      technologies: ["C++", "Ray Tracing", "Computer Graphics"],
       links: [
         {
           type: "GitHub",
           href: "https://github.com/sakkshm/tinyraytracer",
-          icon: <Icons.github className='size-3' />,
+          icon: <Icons.github className="size-3" />,
         },
       ],
       image: "",
-    }
+    },
   ],
 
   hackathons: [
