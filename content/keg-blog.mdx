@@ -1,0 +1,178 @@
+---
+title: "Building keg: Inside a Persistent Log-Structured Key-Value Store"
+publishedAt: "2026-11-28"
+summary: "keg is an embedded log-structured key-value store in Go built from scratch to explore Bitcask storage mechanics, crash recovery, and compaction."
+---
+
+I started this project because I wanted to see if I could build a persistent key-value store from scratch without dragging in half a database.
+
+No server, SQL parser or background daemons. Just a small Go library I could import, dump some bytes into, close, and reopen later with my stuff still there.
+
+I'd read the Riak Bitcask paper, which made the whole thing look way less intimidating. On paper, the design feels almost too simple: append records to a file, keep a hash table of key offsets in memory, and seek to that offset when someone asks for a key.
+
+My first thought was: *there's no way it's this simple.* It isn't. Everything gets messy the second you stop assuming the ideal cases and start taking crashes seriously. That curiosity turned into **keg**, an embedded log-structured key-value store in Go.
+
+[Check out the project on Github!](https://github.com/sakkshm/keg)
+
+## The first mental model 
+
+In my head, the basic version was just three steps:
+
+1. Append the key and value to the end of a file.
+2. Save `key -> file offset` in a Go map.
+3. Read from that offset on a `Get`.
+
+That loop is still the core of keg. It survived, mostly because I buried it under a bunch of edge cases I didn't think about on day one. I didn't have answers to any of them when I started this project. Most of this project was just me walking straight into these walls one by one.
+
+## Records are just bytes with a label
+
+I started with the on-disk record format because it was the one piece I could map out on paper before writing any Go.
+
+Every record in keg starts with a 20-byte little-endian header, followed straight by the raw key and value bytes:
+
+```go
+type Header struct {
+    Checksum  uint32
+    Timestamp uint64
+    KeySize   uint32
+    ValSize   uint32
+}
+
+type DataRecord struct {
+    Header  Header
+    Key     string
+    Value   []byte
+}
+
+```
+
+![Data and tombstone record formats](/keg-blog/5.jpg "Data and tombstone record formats")
+
+At first, I figured checksumming just the value was enough. Then I started thinking about what happens if a partial write or bit flip corrupts `KeySize`. If `KeySize` gets mangled, the reader slices into the wrong offset, decodes garbage as a key, and silently corrupts state. So I moved the CRC32 check to cover everything after the checksum itself.
+
+It burns a few extra CPU cycles on every read. Honestly, that felt like an easy trade-off for a storage engine whose main job is noticing when its own files are lying to it.
+
+Deletes work the exact same way. Since you can't delete in place in an append-only log, keg appends a tombstone record with `ValSize == 0xFFFFFFFF` and zero value bytes. During recovery, seeing that tombstone tells keg to drop the key from memory.
+
+## The in-memory map
+
+The index is a struct called `KeyDir`:
+
+```go
+type KeyDir struct {
+    entries map[string]KeyEntry
+}
+
+type KeyEntry struct {
+    FileID     uint32
+    RecordPosn uint64
+    ValSize    uint32
+    Timestamp  uint64
+}
+
+```
+
+![KeyDir to disk segment lookup](/keg-blog/1.jpg "KeyDir to disk segment lookup")
+
+This is why Bitcask is fast. Values never sit in RAM, only the pointers needed to find them on disk. `FileID` tells keg which segment file to open, and `RecordPosn` gives the exact byte offset where the header starts.
+
+Building around this made one hard limit super obvious: keg can store values way bigger than available RAM, **but it can never hold more keys than fit in RAM**. That's not a bug I can clever my way out of; it's just the physics of keeping a hash map in memory.
+
+## Writes were the easy part
+
+The write path is pretty simple: encode the record, check if the active segment needs to roll over, append the bytes, update `KeyDir`, and optionally call `fsync`.
+
+Segment rotation happens inline inside `maybeRotate` instead of in a background goroutine. When an incoming write would push the active file past `MaxSegmentSize`, keg syncs the file, writes a hint file for faster restarts, marks the segment immutable, and opens a new active file ID. Doing this synchronously meant I didn't have to coordinate background workers with `Merge()` later.
+
+I also left `SyncOnPut` off by default. It felt weird at first, like I was cheating on durability, but it's honest. Without `fsync`, a successful `Put` means the bytes hit the OS page cache, not the physical disk. Explicit `Sync()` and `Close()` calls are where durability actually happens.
+
+## Reads are cheap
+
+A `Get` starts in memory:
+
+```go
+e, ok := db.keyDir.Get(key)
+if !ok {
+    return nil, kegerr.ErrKeyNotFound
+}
+
+```
+
+If the key isn't there, keg returns immediately without touching disk. Missing-key lookups are basically free.
+
+If the key *is* there, keg makes two `pread` calls at `RecordPosn`: first reading the 20-byte header to get the key and value lengths, then reading the full record, verifying the CRC32, and copying out the value slice.
+
+Two syscalls and a buffer copy per read isn't great: a faster implementation would read once and slice directly into a pooled buffer. I originally convinced myself the overhead wouldn't show up. The benchmarks proved me wrong pretty fast.
+
+## Startup recovery made me respect logs
+
+Appending bytes is trivial. Opening a database after an unclean shutdown is where things actually get interesting.
+
+On `Open()`, keg sorts the `.data` segments by numeric ID and replays them oldest to newest. For each immutable segment, it looks for a `.hint` file first so it can rebuild `KeyDir` without reading through megabytes of values.
+
+![Hint record binary format](/keg-blog/6.jpg "Hint record binary format")
+
+If a hint file is missing or fails validation, keg falls back to scanning the `.data` file from the start. Any short read at the tail or bad checksum triggers an immediate `Truncate` back to the last good offset.
+
+![Hint file vs data file rebuild](/keg-blog/2.jpg "Hint file vs data file rebuild")
+
+The hardest edge case to think through wasn't a torn tail at the end of a file, it was a corrupted record sitting in the middle. keg treats everything after a bad checksum as untrustworthy and cuts it off from there. In a strictly append-only log, if a middle write got mangled, you can't trust anything written after it anyway.
+
+![Horizontal binary log truncation](/keg-blog/4.jpg "Horizontal binary log truncation")
+
+## Compaction is messy
+
+Over time, updates and deletes fill segments with dead data. Writing `"foo"` ten times leaves nine stale records sitting on disk.
+
+`Merge()` is keg's manual compaction pass. It only touches immutable segments, leaving the active segment alone so writers don't collide with compaction.
+
+The main rule for keeping a record during `Merge()` is checking whether `KeyDir` still points to that *exact* file ID and byte offset:
+
+```go
+e, ok := db.keyDir.Get(rec.Key)
+if !ok || e.FileID != id || e.RecordPosn != pos {
+    return nil
+}
+
+```
+
+Checking if the key exists in `KeyDir` isn't enough: a single segment can hold three updates to the same key, and we only want to keep the exact offset the live index points to.
+
+Surviving records go into temporary `merge_XXXXXXXX.data` and `.hint` files. Once those sync to disk, keg renames them over the old segment IDs, updates `KeyDir` pointers, closes old file descriptors, and deletes the dead segments. Making sure the replacement files exist under their final names *before* deleting originals is what keeps a crash mid-merge recoverable.
+
+![Before and after Merge compaction](/keg-blog/3.jpg "Before and after Merge compaction")
+
+One thing still bugs me: `Merge()` grabs the exclusive database lock for the entire run. Foreground reads and writes stall until it finishes. On my benchmarks, median latency looked fine, but worst-case tail latency spiked to around **2 seconds** during heavy merges. I know why it happens, I just haven't split up the lock granularity yet.
+
+## Benchmarks
+
+Here are the rough numbers:
+
+| Operation | Result |
+| --- | --- |
+| Write (`SyncOnPut = true`) | ~217 writes/s |
+| Write (`SyncOnPut = false`) | ~98,000 writes/s |
+| Read (existing key) | ~4 µs (250K/s) |
+| `Keys()` scan (100k keys) | ~1.4 ms |
+| `Open()` recovery (1k keys w/ hints) | ~6.3 ms |
+| `KeyDir` memory footprint (1M keys) | ~117 bytes/key |
+
+The `fsync` throughput wasn't a surprise: waiting on disk flushes takes milliseconds, which drowns out everything else in Go. The ~98k writes/s without sync is what made the project feel worth it: sequential appends plus a map write are fast.
+
+## What actually stuck with me
+
+Building this made a few things click in a way reading the paper never did:
+
+* **Recovery is most of the work.** Writing the happy-path append loop took an afternoon. Hint validation, torn-tail truncation, and atomic merge cleanup took weeks.
+* **The in-memory index is a trade-off.** Direct `O(1)` disk offsets are great until your keyspace hits your RAM limit.
+* **Checksums cost real latency.** Checksumming headers and verifying on every `Get` gives you real data integrity, and you pay for it on every read.
+* **Compaction is easy until concurrency enters the picture.** Moving bytes between files is simple; doing it without freezing live readers takes real lock design.
+
+## What's missing
+
+keg is deliberately barebones right now. There are no TTLs, no range scans (it's a hash map, after all), no transactions, and no network server. File locking uses `syscall.Flock`, so it only compiles on Unix.
+
+I also have a short list of obvious optimizations I skipped on purpose: adding a `sync.Pool` for write buffers, collapsing `Get` into one `pread`, and breaking `Merge()` into smaller batches so it doesn't stall readers for two seconds. I wanted a codebase small enough that I could still hold the entire execution flow in my head before trying to make it fast.
+
+Right now, keg is just a few thousand lines of Go managing numbered files and a hash map. It survives `SIGKILL`, catches torn writes, and rebuilds itself from hints. Writing the recovery and merge paths by hand taught me more about how storage engines actually fail than reading the paper five times ever could.
+
